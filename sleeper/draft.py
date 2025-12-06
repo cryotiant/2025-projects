@@ -1,0 +1,31 @@
+import cv2
+import numpy as np
+
+face_cascade = cv2.CascadeClassifier('haarcascade_frontalface_alt.xml')
+eye_cascade = cv2.CascadeClassifier('haarcascade_eye_tree_eyeglasses.xml')
+
+
+cam = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cam.read()
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    faces = face_cascade.detectMultiScale(gray, 1.2, 5)
+    for (x,y,w,h) in faces:
+        cv2.rectangle(frame, (x,y),(x+w,y+h),(255,0,0),5)
+        roi_gray = gray[y:y+w,x:x+w]
+        roi_color = frame[y:y+w,x:x+w]
+        eyes = eye_cascade.detectMultiScale(roi_gray,1.2,5)
+        for (ex,ey,ew,eh) in eyes:
+            cv2.rectangle(roi_color,(ex,ey),(ex+ew,ey+eh),(0,0,255),5)
+
+
+
+    cv2.imshow('frame', frame)
+
+    if cv2.waitKey(1) == ord('q'):
+        break
+
+cam.release()
+cv2.destroyAllWindows();
+
